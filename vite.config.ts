@@ -1,4 +1,5 @@
-import { defineConfig } from 'vite'
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
@@ -10,5 +11,16 @@ export default defineConfig({
   // SharedArrayBuffer, and GitHub Pages can't send them in production anyway.
   optimizeDeps: {
     exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util', 'wasm-webp'],
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
+    // global.css imports Google Fonts; unit tests only need the module to resolve.
+    css: false,
+    // The package's "main" entry is CommonJS while "type" is module, which Node
+    // rejects. Tests never decode WebP; the production Vite build still uses the real package.
+    alias: {
+      'wasm-webp': fileURLToPath(new URL('./src/test/stubs/wasm-webp.ts', import.meta.url)),
+    },
   },
 })
